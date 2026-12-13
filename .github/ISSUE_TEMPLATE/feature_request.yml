@@ -1,0 +1,20 @@
+name: Feature or check request
+description: Suggest a new check, option or output format
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: For a new check, describe the real subtitle problem and where it comes from (a tool, a platform's rules).
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like srt-check to do?
+  - type: textarea
+    id: example
+    attributes:
+      label: Small synthetic example
+      render: text

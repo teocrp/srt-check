@@ -1,0 +1,37 @@
+name: Bug report
+description: srt-check gave a wrong result or crashed
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please share a **small synthetic example** (a few cues), not private captions. The tool never needs the real text to reproduce a timing or structure problem.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `srt-check --version`
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command you ran
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal example file
+      render: text
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Python version and operating system
