@@ -20,6 +20,7 @@ CODES = {
     "overlap": "A cue starts before an earlier cue ends.",
 }
 
+
 _LINEBREAK = re.compile(r"\r\n|\r|\n")
 _SRT_TIME = r"(\d{2,6}):([0-5]\d):([0-5]\d),(\d{3})"
 _SRT_TIMING = re.compile(rf"^{_SRT_TIME}[ \t]+-->[ \t]+{_SRT_TIME}$")

@@ -9,6 +9,9 @@ from typing import List, Optional, Tuple
 
 from . import __version__
 from .core import CODES, ERROR, Report, validate
+from .quality import QUALITY_CODES, WHISPER, Options, check_quality, merge
+
+ALL_CODES = {**CODES, **QUALITY_CODES}
 
 EXTENSIONS = (".srt", ".vtt")
 
@@ -37,8 +40,8 @@ def _expand(patterns: List[str]) -> List[Tuple[str, Optional[str]]]:
                 found.append((pattern, "no .srt or .vtt files found in this folder"))
             for match in matches:
                 add(match)
-        elif os.path.exists(pattern):
-            add(pattern)
+        elif os.path.exists(pattern) or not glob.has_magic(pattern):
+            add(pattern)  # a plain path that does not exist is reported when it is read
         else:
             matches = sorted(m for m in glob.glob(pattern, recursive=True) if os.path.isfile(m))
             if not matches:
@@ -82,11 +85,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     if args.list_codes:
-        for code, text in CODES.items():
+        for code, text in ALL_CODES.items():
             print(f"{code:18} {text}")
         return 0
     ignored = {c.strip() for item in args.ignore for c in item.split(",") if c.strip()}
-    unknown = sorted(ignored - set(CODES))
+    unknown = sorted(ignored - set(ALL_CODES))
     if unknown:
         parser.error(f"unknown rule code(s): {', '.join(unknown)}; see --list-codes")
     options = _quality_options(args)
@@ -104,7 +107,7 @@ def main(argv=None):
             try:
                 text = _read(path)
             except (OSError, UnicodeError) as exc:
-                entry["error"] = getattr(exc, "strerror", None) or str(exc)
+                entry["error"] = str(exc)
             else:
                 report = validate(text, args.input_format, "" if path == "-" else path)
                 _quality_checks(report, options)
@@ -148,7 +151,8 @@ def _print(results, args) -> None:
         if e["error"]:
             if args.output == "github":
                 print(f"::error file={_escape(e['path'], True)}::{_escape('Could not read the subtitle file: ' + e['error'])}")
-            print(f"{e['path']}: could not read the subtitle file: {e['error']}", file=sys.stderr)
+            where = f"{e['path']}: " if many else ""
+            print(f"{where}Could not read the subtitle file: {e['error']}", file=sys.stderr)
             continue
         report: Report = e["report"]
         total_cues += report.cues
@@ -167,12 +171,38 @@ def _print(results, args) -> None:
 
 
 def _add_quality_options(parser) -> None:
-    pass
+    group = parser.add_argument_group(
+        "readability and transcription checks (warnings, off by default)",
+        "Use --whisper for sensible defaults for speech-to-text output; any option below overrides it.",
+    )
+    group.add_argument("--whisper", action="store_true",
+                       help="enable the checks below with defaults for Whisper, WhisperX and faster-whisper output")
+    group.add_argument("--min-duration", type=float, metavar="SEC", help="warn on cues shorter than this (whisper: 0.1)")
+    group.add_argument("--max-duration", type=float, metavar="SEC", help="warn on cues longer than this (whisper: 15)")
+    group.add_argument("--max-cps", type=float, metavar="N", help="warn above this many characters per second (whisper: 25)")
+    group.add_argument("--max-line-length", type=int, metavar="N", help="warn on lines longer than this many characters")
+    group.add_argument("--max-repeats", type=int, metavar="N",
+                       help="warn when the same text repeats in N consecutive cues (whisper: 3)")
+    group.add_argument("--max-word-repeats", type=int, metavar="N",
+                       help="warn when one word repeats N times in a row inside a cue (whisper: 8)")
+    group.add_argument("--duplicate-timing", action="store_true",
+                       help="warn when a cue has the same start and end as the previous one (whisper: on)")
 
 
-def _quality_options(args):
-    return None
+def _quality_options(args) -> Options:
+    base = WHISPER if args.whisper else Options()
+    options = merge(
+        base,
+        min_duration=args.min_duration,
+        max_duration=args.max_duration,
+        max_cps=args.max_cps,
+        max_line_length=args.max_line_length,
+        max_repeats=args.max_repeats,
+        max_word_repeats=args.max_word_repeats,
+    )
+    return merge(options, duplicate_timing=True if args.duplicate_timing else None)
 
 
-def _quality_checks(report, options) -> None:
-    pass
+def _quality_checks(report: Report, options: Options) -> None:
+    if options.active:
+        check_quality(report, options)

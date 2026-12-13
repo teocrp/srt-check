@@ -66,7 +66,7 @@ class CliTests(unittest.TestCase):
         path.write_bytes("1\n00:00:00,000 --> 00:00:01,000\nSí, año.\n".encode("latin-1"))
         code, _, err = run([str(path)])
         self.assertEqual(code, 2)
-        self.assertIn("could not read", err)
+        self.assertIn("Could not read the subtitle file", err)
 
     def test_multiple_files_and_summary(self):
         a, b = self.write("a.srt", GOOD), self.write("b.srt", BAD)
@@ -137,6 +137,37 @@ class CliTests(unittest.TestCase):
         fake.isatty.return_value = True
         with mock.patch("sys.stdin", fake):
             self.assertEqual(run([])[0], 2)
+
+
+class QualityCliTests(unittest.TestCase):
+    loop = str(FIXTURES / "whisper_loop.srt")
+    clean = str(FIXTURES / "whisper_clean.srt")
+
+    def test_quality_checks_are_off_by_default(self):
+        code, out, _ = run([self.loop])
+        self.assertEqual((code, out), (0, "7 cue(s), 0 error(s), 0 warning(s)\n"))
+
+    def test_whisper_preset_warns_and_strict_fails(self):
+        code, out, _ = run(["--whisper", self.loop])
+        self.assertEqual(code, 0)
+        self.assertIn("the same text repeats in 4 consecutive cues (cues 2-5)", out)
+        self.assertEqual(run(["--whisper", "--strict", self.loop])[0], 1)
+        self.assertEqual(run(["--whisper", "--strict", self.clean])[0], 0)
+
+    def test_individual_options_and_overrides(self):
+        _, out, _ = run(["--max-line-length", "20", self.clean])
+        self.assertIn("a line has", out)
+        code, out, _ = run(["--whisper", "--max-repeats", "9", "--max-word-repeats", "99", "--strict", self.loop])
+        self.assertEqual(code, 0)
+
+    def test_ignore_a_quality_code(self):
+        code, out, _ = run(["--whisper", "--strict", "--ignore", "repeated-text", self.loop])
+        self.assertEqual(code, 0)
+
+    def test_json_includes_quality_issues(self):
+        _, out, _ = run(["--whisper", "--format", "json", self.loop])
+        issues = json.loads(out)["files"][0]["issues"]
+        self.assertEqual([(i["code"], i["cue"]) for i in issues], [("repeated-text", 2), ("repeated-text", 6)])
 
 
 if __name__ == "__main__":
