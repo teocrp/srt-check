@@ -42,7 +42,7 @@ srt-check = "srt_check:main"
 path = "srt_check/__init__.py"
 
 [tool.hatch.build.targets.sdist]
-include = ["/srt_check", "/tests", "/README.md", "/LICENSE", "/CHANGELOG.md", "/example.srt"]
+include = ["/srt_check", "/srt_check.py", "/tests", "/README.md", "/LICENSE", "/CHANGELOG.md", "/example.srt"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["srt_check"]
