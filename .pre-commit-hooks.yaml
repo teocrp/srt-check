@@ -1,0 +1,15 @@
+- id: srt-check
+  name: srt-check
+  description: Validate SRT and WebVTT subtitle files offline (structure and timing).
+  entry: srt-check
+  language: python
+  files: '\.(srt|vtt)$'
+  types: [text]
+
+- id: srt-check-whisper
+  name: srt-check (Whisper output)
+  description: Like srt-check, plus checks for Whisper output - repeated text, duplicate timing, long or fast cues.
+  entry: srt-check --whisper
+  language: python
+  files: '\.(srt|vtt)$'
+  types: [text]

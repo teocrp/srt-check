@@ -1,0 +1,53 @@
+name: "srt-check"
+description: "Validate SRT and WebVTT subtitle files offline. Optional checks for Whisper output. Subtitle text is never printed or uploaded."
+author: "teocrp"
+branding:
+  icon: "check-circle"
+  color: "blue"
+
+inputs:
+  files:
+    description: "Files, folders or globs to check, separated by spaces or new lines. Globs are expanded by srt-check, not by the shell."
+    required: false
+    default: "."
+  whisper:
+    description: "Set to 'true' to enable the checks for Whisper, WhisperX and faster-whisper output (repeats, duplicate timing, long or fast cues)."
+    required: false
+    default: "false"
+  strict:
+    description: "Set to 'true' to fail the job on warnings as well as errors."
+    required: false
+    default: "false"
+  args:
+    description: "Extra srt-check arguments, for example '--max-cps 20 --ignore overlap'."
+    required: false
+    default: ""
+  python-version:
+    description: "Python version to run with."
+    required: false
+    default: "3.12"
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install srt-check from this action's own revision
+      shell: bash
+      run: python -m pip install --disable-pip-version-check --quiet "${{ github.action_path }}"
+    - name: Check subtitles
+      shell: bash
+      env:
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_WHISPER: ${{ inputs.whisper }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_ARGS: ${{ inputs.args }}
+      run: |
+        set -f  # keep globs unexpanded so srt-check expands them the same way on every runner
+        flags=(--format github)
+        [ "$INPUT_WHISPER" = "true" ] && flags+=(--whisper)
+        [ "$INPUT_STRICT" = "true" ] && flags+=(--strict)
+        read -r -a extra <<< "$INPUT_ARGS"
+        read -r -a files <<< "$(printf '%s ' $INPUT_FILES)"
+        srt-check "${flags[@]}" "${extra[@]}" "${files[@]}"

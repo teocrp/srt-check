@@ -1,0 +1,16 @@
+# Copy to .github/workflows/check-subtitles.yml in your repository.
+name: Check subtitles
+
+on:
+  pull_request:
+    paths: ["**/*.srt", "**/*.vtt"]
+
+jobs:
+  srt-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: teocrp/srt-check@v0.1.0   # pin a released tag; the action installs that same revision
+        with:
+          files: "subtitles/**/*.srt subtitles/**/*.vtt"
+          strict: "true"

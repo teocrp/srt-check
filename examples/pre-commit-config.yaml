@@ -1,0 +1,7 @@
+# Copy to .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/teocrp/srt-check
+    rev: v0.1.0   # pin a released tag
+    hooks:
+      - id: srt-check            # structure and timing
+      # - id: srt-check-whisper  # also the Whisper checks, for machine transcriptions
