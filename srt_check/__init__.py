@@ -4,6 +4,8 @@ import re
 import sys
 from pathlib import Path
 
+__version__ = "0.1.0"
+
 _TIME = r"(\d{2,6}):([0-5]\d):([0-5]\d),(\d{3})"
 _TIMING = re.compile(rf"^{_TIME}[ \t]+-->[ \t]+{_TIME}$")
 _INDEX = re.compile(r"^[0-9]+$")
@@ -62,9 +64,10 @@ def check(text):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(prog="srt-check", description=__doc__)
     parser.add_argument("file", type=Path, help="Path to a UTF-8 SRT file")
     parser.add_argument("--strict", action="store_true", help="Fail on warnings as well as errors")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = parser.parse_args(argv)
     try:
         count, errors, warnings = check(args.file.read_text(encoding="utf-8-sig"))

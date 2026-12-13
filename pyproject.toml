@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "srt-check"
+dynamic = ["version"]
+description = "Offline validator for SRT and WebVTT subtitle files, with checks for Whisper output. No dependencies, no uploads."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Teo Corp" }]
+keywords = ["srt", "subtitles", "captions", "webvtt", "validator", "lint", "whisper", "cli"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Multimedia :: Video",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Text Processing",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/teocrp/srt-check"
+Issues = "https://github.com/teocrp/srt-check/issues"
+Changelog = "https://github.com/teocrp/srt-check/blob/main/CHANGELOG.md"
+
+[project.scripts]
+srt-check = "srt_check:main"
+
+[tool.hatch.version]
+path = "srt_check/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["/srt_check", "/tests", "/README.md", "/LICENSE", "/CHANGELOG.md", "/example.srt"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["srt_check"]
