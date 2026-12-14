@@ -16,8 +16,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest]
-        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        python: ["3.10", "3.11", "3.12", "3.13"]
         include:
+          # ubuntu-latest is Ubuntu 26.04. actions/setup-python publishes
+          # CPython 3.9 for 22.04 and 24.04 only, so this job stays on 24.04.
+          - { os: ubuntu-24.04, python: "3.9" }
           - { os: windows-latest, python: "3.9" }
           - { os: windows-latest, python: "3.13" }
           - { os: macos-latest, python: "3.13" }
