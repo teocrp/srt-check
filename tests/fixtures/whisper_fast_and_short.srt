@@ -1,0 +1,11 @@
+1
+00:00:01,000 --> 00:00:03,000
+Esta frase es demasiado larga para leerse en dos segundos, porque tiene muchísimos caracteres.
+
+2
+00:00:03,500 --> 00:00:03,540
+Sí.
+
+3
+00:00:04,000 --> 00:00:08,000
+<i>Una línea normal con marcado.</i>

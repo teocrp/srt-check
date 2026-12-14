@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SRT Check - offline subtitle validator (browser demo)</title>
+  <meta name="description" content="Check the structure and timing of an SRT or WebVTT file in your browser. The file is not uploaded.">
+  <style>
+    :root { color-scheme: light dark; --accent: #2563eb; --err: #b91c1c; --warn: #b45309; }
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin-bottom: .25rem; }
+    .note { padding: .6rem .9rem; border-left: 4px solid var(--accent); background: rgba(37,99,235,.08); }
+    textarea { width: 100%; box-sizing: border-box; min-height: 12rem; font: 14px/1.4 ui-monospace, monospace; }
+    .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: .75rem 0; }
+    button { font: inherit; padding: .4rem .9rem; cursor: pointer; }
+    button.primary { background: var(--accent); color: #fff; border: 0; border-radius: 6px; }
+    button:disabled { opacity: .5; cursor: wait; }
+    #status { color: GrayText; }
+    table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
+    th, td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid rgba(128,128,128,.3); }
+    .error { color: var(--err); font-weight: 600; }
+    .warning { color: var(--warn); font-weight: 600; }
+    footer { margin-top: 2rem; font-size: .9rem; color: GrayText; }
+  </style>
+</head>
+<body>
+  <h1>SRT Check</h1>
+  <p>Check the structure and timing of an SRT or WebVTT file.</p>
+  <p class="note">The check runs in your browser. Your subtitles are not uploaded and there is no server.
+    The page downloads the Python runtime (Pyodide) from a CDN once; your file is never part of that request.</p>
+
+  <div class="row">
+    <input type="file" id="file" accept=".srt,.vtt,text/plain">
+    <button type="button" id="sample-ok">Load a clean sample</button>
+    <button type="button" id="sample-loop">Load a Whisper-style sample</button>
+  </div>
+  <textarea id="text" spellcheck="false" placeholder="Paste subtitles here, or choose a file."></textarea>
+  <div class="row">
+    <label><input type="checkbox" id="whisper"> Whisper checks (repeats, duplicate timing, long or fast cues)</label>
+  </div>
+  <div class="row">
+    <button type="button" class="primary" id="run" disabled>Check</button>
+    <span id="status" role="status">Loading the Python runtime...</span>
+  </div>
+
+  <h2 id="summary" hidden></h2>
+  <table id="results" hidden>
+    <thead><tr><th>Severity</th><th>Rule</th><th>Cue</th><th>Line</th><th>Message</th></tr></thead>
+    <tbody></tbody>
+  </table>
+
+  <footer>
+    <a href="https://github.com/teocrp/srt-check">Source and command line tool on GitHub</a> (MIT license).
+    Install: <code>pip install git+https://github.com/teocrp/srt-check</code>.
+    Warnings from the Whisper checks are heuristics; they do not judge whether a transcription is correct.
+  </footer>
+  <script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

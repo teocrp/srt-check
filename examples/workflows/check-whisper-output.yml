@@ -1,0 +1,21 @@
+# Transcribe with Whisper in CI and fail the job when the result looks broken.
+name: Transcribe and check
+
+on: workflow_dispatch
+
+jobs:
+  transcribe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Transcribe (replace with your own command; this one needs ffmpeg and a model download)
+        run: |
+          pip install openai-whisper
+          whisper media/talk.mp3 --model small --output_format srt --output_dir out
+      - uses: teocrp/srt-check@v0.1.0
+        with:
+          files: "out/*.srt"
+          whisper: "true"

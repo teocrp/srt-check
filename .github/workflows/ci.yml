@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python: ["3.10", "3.11", "3.12", "3.13"]
+        include:
+          # ubuntu-latest is Ubuntu 26.04. actions/setup-python publishes
+          # CPython 3.9 for 22.04 and 24.04 only, so this job stays on 24.04.
+          - { os: ubuntu-24.04, python: "3.9" }
+          - { os: windows-latest, python: "3.9" }
+          - { os: windows-latest, python: "3.13" }
+          - { os: macos-latest, python: "3.13" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run the tests
+        run: python -m unittest discover -v
+      - name: Run the command from a checkout
+        run: python srt_check.py --whisper example.srt
+
+  package:
+    name: Build and install the package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+      - name: Install the wheel in a clean virtual environment and run it
+        run: |
+          python -m venv /tmp/wheel-test
+          /tmp/wheel-test/bin/pip install dist/*.whl
+          /tmp/wheel-test/bin/srt-check --version
+          /tmp/wheel-test/bin/srt-check --whisper example.srt
+      - name: Check the demo's copy of the code is in sync
+        run: python -m unittest tests.test_docs_sync -v
+
+  action:
+    name: Self-test of the GitHub Action
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Valid files pass
+        uses: ./
+        with:
+          files: "example.srt tests/fixtures/whisper_clean.srt"
+          whisper: "true"
+          strict: "true"
+      - name: Broken files fail
+        id: broken
+        uses: ./
+        continue-on-error: true
+        with:
+          files: "tests/fixtures/broken.srt"
+      - name: The failure was reported
+        if: steps.broken.outcome != 'failure'
+        run: |
+          echo "the action should have failed on tests/fixtures/broken.srt" >&2
+          exit 1

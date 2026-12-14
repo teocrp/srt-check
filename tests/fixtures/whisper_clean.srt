@@ -1,0 +1,16 @@
+1
+00:00:00,000 --> 00:00:03,200
+Hola, bienvenidos a este nuevo episodio.
+
+2
+00:00:03,200 --> 00:00:07,040
+Hoy vamos a hablar de cómo se diseña
+un restaurante desde cero.
+
+3
+00:00:07,600 --> 00:00:11,880
+Primero, lo más importante: la circulación.
+
+4
+00:00:12,100 --> 00:00:15,500
+Y después, los materiales y la luz.
